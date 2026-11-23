@@ -1,0 +1,23 @@
+# Generated SystemVerilog from ChiRVFormal (reproducible from config/*.json + ChiRVFormal submodule)
+generated/
+
+# SymbiYosys / Yosys / solver working directories and outputs
+build/
+*_bmc/
+*_cover/
+*_prove/
+
+# Formal verification artifacts & waveforms
+*.smt2
+*.btor2
+*.aig
+*.vcd
+*.fst
+*.yw
+*.log
+*.out
+
+# Python / editor temporary files
+__pycache__/
+*.pyc
+.DS_Store
