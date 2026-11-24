@@ -1,0 +1,10 @@
+{
+  "xlen": 32,
+  "extensions": ["I"],
+  "fakeExtensions": [],
+  "initValue": {},
+  "functions": [],
+  "formal": ["CheckNPC"],
+  "regDelay": true,
+  "singleInstMode": null
+}

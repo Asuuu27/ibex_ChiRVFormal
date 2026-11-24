@@ -17,16 +17,31 @@ dv/chirvformal/
 
 ## Environment Requirements (WSL2 / Linux)
 
-- **ChiRVFormal generator (`sv-core`)**: JDK + `sbt`
-- **Formal verification toolchain**: `yosys` (with `slang` plugin `read_slang` or `sv2v`), `sby` (SymbiYosys), `yosys-smtbmc`, SMT/BTOR solvers (`boolector` / `bitwuzla` / `z3` / `pono`)
+- **ChiRVFormal generator (`sv-core`)**: OpenJDK 17 LTS + `sbt` (Chisel 3.6.0 uses its built-in Scala FIRRTL compiler; no external `firtool` needed)
+- **Formal verification toolchain**: `yosys` (with `slang` plugin `read_slang`), `sby` (SymbiYosys), `yosys-smtbmc`, SMT/BTOR solvers (`boolector` / `bitwuzla` / `z3` / `pono`)
 - **Waveform viewer**: `surfer` or `gtkwave`
+
+## Quick Start (Stage 1 Toolchain Smoke Check)
+
+Run inside WSL2 from the repository root:
+
+```bash
+# 1. Generate minimal RV32I ActionChecker.sv from config/rv32i_min.json
+./dv/chirvformal/scripts/gen_checker.sh
+
+# 2. Run non-intrusive Ibex RTL prep + yosys-slang elaboration checks
+#    Full logs are written to dv/chirvformal/build/*.log
+./dv/chirvformal/scripts/check_ibex_slang.sh
+```
+
+> **Non-intrusive RTL compatibility note**: Upstream `rtl/ibex_top.sv:719` uses a SystemVerilog declaration initializer (`logic unused_scramble_inputs = ...`) referencing non-constant input ports, which strict `yosys-slang` rejects. To keep `rtl/` 100% unmodified, `scripts/prepare_ibex_rtl.sh` emits a patched copy under git-ignored `build/rtl_patched/ibex_top.sv` that splits it into `logic ...; assign ... = ...;`.
 
 ## Verification Roadmap & Status
 
 | Stage | Scope | Ibex Config | ChiRVFormal Config | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| Stage 1 | Toolchain bring-up (`sv-core` + `yosys-slang`/`sby`) | Minimal RV32I | `ActionChecker` (no mem/CSR) | Pending |
-| Stage 2 | MVP: RV32I ALU & Control-Flow + `cover` + bug injection | 2-stage, no M/C/B/ICache/PMP | `ActionChecker` + `InstAssume` | Pending |
+| Stage 1 | Toolchain bring-up (`sv-core` + `yosys-slang`/`sby`) | Minimal RV32I (`RV32MNone`, `RV32BNone`, `RV32Zca`, `RegFileFF`) | `ActionChecker` (`rv32i_min.json`, `CheckNPC`) | Done |
+| Stage 2 | MVP: RV32I ALU & Control-Flow + `cover` + bug injection | 2-stage, no M/C/B/ICache/PMP | `ActionChecker` + `InstAssume` | Next |
 | Stage 3 | RV32I Load/Store verification (`CheckMem`) | 2-stage LSU + RVFI | `CheckMem` | Pending |
 | Stage 4 | Extensions (`M`/`C`/`B`), `Zicsr`, Privileged (`CheckCSRs`) | Progressive enablement | `CheckCSRs` + `Privileged` | Pending |
 | Stage 5 | `StateCheck` exploration & benchmark comparison | Full verified matrix | `CheckerWithState` vs `ActionCheck` | Pending |
