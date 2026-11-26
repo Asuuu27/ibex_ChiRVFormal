@@ -1,7 +1,7 @@
 {
   "xlen": 32,
   "extensions": ["I"],
-  "fakeExtensions": [],
+  "fakeExtensions": ["C"],
   "initValue": {},
   "functions": [],
   "formal": ["CheckNPC"],

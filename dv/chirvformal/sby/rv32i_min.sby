@@ -1,0 +1,31 @@
+[tasks]
+cover_addi          cover addi
+bmc_addi            bmc   addi
+cover_alu_ctrl      cover alu_ctrl_strict
+bmc_alu_ctrl        bmc   alu_ctrl_strict
+bmc_alu_ctrl_relax  bmc   alu_ctrl_relax
+
+[options]
+cover: mode cover
+bmc:   mode bmc
+addi:            depth 12
+alu_ctrl_strict: depth 12
+alu_ctrl_relax:  depth 10
+cover: append 1
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+plugin -i slang
+addi:            read_slang --top testbench --single-unit -DRVFI -DSYNTHESIS -DYOSYS -DCHIRV_FORMAL -DINST_SUBSET_ADDI           -GSTRICT_OBI=1 -F ../../../scripts/ibex_formal.f ../../../generated/rv32i_min/ActionChecker.sv ibex_inst_assume.sv ibex_chirv_wrapper.sv testbench.sv
+alu_ctrl_strict: read_slang --top testbench --single-unit -DRVFI -DSYNTHESIS -DYOSYS -DCHIRV_FORMAL -DINST_SUBSET_RV32I_ALU_CTRL -GSTRICT_OBI=1 -F ../../../scripts/ibex_formal.f ../../../generated/rv32i_min/ActionChecker.sv ibex_inst_assume.sv ibex_chirv_wrapper.sv testbench.sv
+alu_ctrl_relax:  read_slang --top testbench --single-unit -DRVFI -DSYNTHESIS -DYOSYS -DCHIRV_FORMAL -DINST_SUBSET_RV32I_ALU_CTRL -GSTRICT_OBI=0 -F ../../../scripts/ibex_formal.f ../../../generated/rv32i_min/ActionChecker.sv ibex_inst_assume.sv ibex_chirv_wrapper.sv testbench.sv
+prep -flatten -nordff -top testbench
+async2sync
+opt_clean
+
+[files]
+../rtl/ibex_inst_assume.sv
+../rtl/ibex_chirv_wrapper.sv
+../rtl/testbench.sv
